@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rainbow Mechanical Solutions - Freight Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a1628;
+            color: #1a1a1a;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            border-right: 2px solid #e0e0e0;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 100vh;
+            box-shadow: 0 4px 20px rgba(0, 168, 109, 0.2);
+        }
+
+        .sidebar-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #00a86d;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #00a86d;
+            padding-bottom: 10px;
+        }
+
+        .history-item {
+            background: #f8fdf4;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            background: #e8f5f0;
+            border-color: #00a86d;
+        }
+
+        .history-item.active {
+            background: #e8f5f0;
+            border: 2px solid #00a86d;
+        }
+
+        .history-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            word-break: break-word;
+        }
+
+        .history-meta {
+            font-size: 0.8em;
+            color: #999;
+        }
+
+        .history-cost {
+            font-size: 0.85em;
+            color: #00a86d;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .history-delete {
+            background: #fee;
+            color: #c00;
+            border: none;
+            border-radius: 3px;
+            padding: 4px 8px;
+            font-size: 0.75em;
+            cursor: pointer;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        .clear-history {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 10px;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 100vh;
+            background: white;
+            margin: 10px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #00a86d 0%, #006b52 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 168, 109, 0.2);
+        }
+
+        .header h1 {
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .header h2 {
+            font-size: 2.2em;
+            margin-bottom: 5px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            border-top: 4px solid #00a86d;
+        }
+
+        .form-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #00a86d;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #00a86d;
+            padding-bottom: 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #00a86d;
+            box-shadow: 0 0 0 4px rgba(0, 168, 109, 0.1);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-weight: normal;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00a86d, #006b52);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 168, 109, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .results-container {
+            display: none;
+            gap: 30px;
+        }
+
+        .results-container.show {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #00a86d;
+            display: none;
+        }
+
+        .summary-card.show {
+            display: block;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 1.05em;
+        }
+
+        .summary-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .summary-value {
+            color: #00a86d;
+            font-weight: 700;
+        }
+
+        .details-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: none;
+            margin-top: 20px;
+            border-top: 4px solid #00a86d;
+        }
+
+        .details-card.show {
+            display: block;
+        }
+
+        .costing-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border: 2px solid #00a86d;
+        }
+
+        .costing-table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            font-size: 0.95em;
+        }
+
+        .costing-table tr:nth-child(even) {
+            background: #f8fdf4;
+        }
+
+        .costing-table tr:last-child {
+            background: #e8f5f0;
+            font-weight: 700;
+            border-top: 2px solid #00a86d;
+        }
+
+        .breakdown-section {
+            background: #f8fdf4;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #00a86d;
+            margin-top: 25px;
+        }
+
+        .breakdown-title {
+            color: #00a86d;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .breakdown-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: white;
+        }
+
+        .breakdown-table tr {
+            border-bottom: 1px solid #ddd;
+        }
+
+        .breakdown-table td {
+            padding: 10px;
+        }
+
+        .breakdown-table tr:first-child {
+            background: #e8f5f0;
+            font-weight: 600;
+        }
+
+        .breakdown-table tr:nth-child(even) {
+            background: #fafffe;
+        }
+
+        .breakdown-table tr.total {
+            background: #e8f5f0;
+            font-weight: 700;
+            border-top: 2px solid #00a86d;
+        }
+
+        .detail-box {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 2px solid #00a86d;
+            margin-bottom: 15px;
+        }
+
+        .detail-box h4 {
+            color: #00a86d;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.95em;
+        }
+
+        .detail-row.header {
+            font-weight: 600;
+            background: #f8fdf4;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: #00a86d;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9em;
+            color: #00a86d;
+        }
+
+        .action-btn:hover {
+            background: #e8f5f0;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #00a86d;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 6px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c00;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c00;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .expand-btn {
+            background: #f0f0f0;
+            color: #00a86d;
+            border: 2px solid #00a86d;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        .expand-btn:hover {
+            background: #f8f8f8;
+        }
+
+        .section-divider {
+            border: none;
+            border-top: 2px solid #e0e0e0;
+            margin: 30px 0;
+        }
+
+        @media (max-width: 1024px) {
+            body {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR - HISTORY -->
+    <div class="sidebar">
+        <div class="sidebar-title">📋 History</div>
+        <div id="historyList"></div>
+        <button class="clear-history" onclick="clearAllHistory()">Clear All History</button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <div class="container">
+            <div class="header">
+                <h1>🌈 Rainbow Mechanical Solutions LLC</h1>
+                <h2>📊 Import Freight Cost Calculation</h2>
+            </div>
+
+            <div id="errorMessage" class="error-message"></div>
+
+            <!-- FORM -->
+            <div id="formContainer" class="form-container">
+                <div class="form-title">Shipment Costing</div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="title">Costing Title (Optional - For Whom?)</label>
+                        <input type="text" id="title" placeholder="e.g., Dubai Shipment Jan 2024, Client ABC">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="origin">Origin Country *</label>
+                        <select id="origin" required></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transport">Mode of Transport *</label>
+                        <select id="transport" required>
+                            <option value="">Select mode...</option>
+                            <option value="Air Freight">Air Freight</option>
+                            <option value="Sea LCL">Sea LCL</option>
+                            <option value="Sea FCL">Sea FCL</option>
+                            <option value="Courier">Courier</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="destPort">Destination Port / Airport *</label>
+                        <select id="destPort" required>
+                            <option value="">Select destination...</option>
+                            <optgroup label="Dubai">
+                                <option value="Jebel Ali Port (Sea)|Dubai">Jebel Ali Port (Sea) - Dubai</option>
+                                <option value="DXB Airport (Air)|Dubai">DXB Airport (Air) - Dubai</option>
+                            </optgroup>
+                            <optgroup label="Abu Dhabi">
+                                <option value="Khalifa Port (Sea)|Abu Dhabi">Khalifa Port (Sea) - Abu Dhabi</option>
+                                <option value="AUH Airport (Air)|Abu Dhabi">AUH Airport (Air) - Abu Dhabi</option>
+                            </optgroup>
+                            <optgroup label="Sharjah">
+                                <option value="Hamriyah Port (Sea)|Sharjah">Hamriyah Port (Sea) - Sharjah</option>
+                                <option value="Khorfakkan Port (Sea)|Sharjah">Khorfakkan Port (Sea) - Sharjah</option>
+                                <option value="SHJ Airport (Air)|Sharjah">SHJ Airport (Air) - Sharjah</option>
+                            </optgroup>
+                            <optgroup label="RAK">
+                                <option value="Mina Saqr (Sea)|RAK">Mina Saqr (Sea) - RAK</option>
+                                <option value="RKT (Air/Sea)|RAK">RKT (Air/Sea) - RAK</option>
+                            </optgroup>
+                            <optgroup label="Other">
+                                <option value="Fujairah Port (Sea)|Fujairah">Fujairah Port (Sea) - Fujairah</option>
+                                <option value="Ajman Port (Sea)|Ajman">Ajman Port (Sea) - Ajman</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="deliveryLocation">Delivery Location (UAE Emirate) *</label>
+                        <select id="deliveryLocation" required>
+                            <option value="">Select delivery location...</option>
+                            <option value="Dubai">Dubai</option>
+                            <option value="Abu Dhabi">Abu Dhabi</option>
+                            <option value="Abu Dhabi Rainbow ICAD 3">Abu Dhabi Rainbow ICAD 3</option>
+                            <option value="Sharjah">Sharjah</option>
+                            <option value="RAK">RAK (Ras Al Khaimah)</option>
+                            <option value="Fujairah">Fujairah</option>
+                            <option value="Ajman">Ajman</option>
+                            <option value="Umm Al Quwain">Umm Al Quwain</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productCat">Product Category *</label>
+                        <select id="productCat" required>
+                            <option value="General Goods">General Goods (5%)</option>
+                            <option value="Electronics">Electronics (5%)</option>
+                            <option value="Machinery">Machinery (5%)</option>
+                            <option value="Food">Food (0%)</option>
+                            <option value="Chemicals">Chemicals (7%)</option>
+                            <option value="Medical">Medical (0%)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="incoterm">Incoterm *</label>
+                        <select id="incoterm" required>
+                            <option value="">Select incoterm...</option>
+                            <option value="EXW">EXW (Ex Works)</option>
+                            <option value="FCA">FCA (Free Carrier)</option>
+                            <option value="FAS">FAS (Free Alongside Ship)</option>
+                            <option value="FOB">FOB (Free on Board)</option>
+                            <option value="CFR">CFR (Cost & Freight)</option>
+                            <option value="CIF">CIF (Cost, Insurance & Freight)</option>
+                            <option value="CPT">CPT (Carriage Paid To)</option>
+                            <option value="CIP">CIP (Carriage & Insurance Paid)</option>
+                            <option value="DAP">DAP (Delivered at Place)</option>
+                            <option value="DPU">DPU (Delivered Place Unloaded)</option>
+                            <option value="DDP">DDP (Delivered Duty Paid)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dutyStatus">Duty Status *</label>
+                        <select id="dutyStatus" required>
+                            <option value="Standard">Standard</option>
+                            <option value="DDP">DDP</option>
+                            <option value="Exempt">Exempt</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="section-divider">
+                <div class="form-title" style="font-size: 1.2em; margin-top: 0;">Package Details</div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="quantity">Quantity *</label>
+                        <input type="number" id="quantity" placeholder="1" step="1" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="shipmentType">Shipment Type *</label>
+                        <select id="shipmentType" required>
+                            <option value="">Select type...</option>
+                            <option value="Box">Box</option>
+                            <option value="Pallet">Pallet</option>
+                            <option value="Container">Container</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dimensionUnit">Dimension Unit *</label>
+                        <select id="dimensionUnit" required>
+                            <option value="cm">cm</option>
+                            <option value="mm">mm</option>
+                            <option value="inches">inches</option>
+                            <option value="ft">ft</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="length">Length *</label>
+                        <input type="number" id="length" placeholder="0" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="width">Width *</label>
+                        <input type="number" id="width" placeholder="0" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="height">Height *</label>
+                        <input type="number" id="height" placeholder="0" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="actualWeight">Total Weight (in kg) *</label>
+                        <input type="number" id="actualWeight" placeholder="0" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="weightUnit">Weight Unit for Display *</label>
+                        <select id="weightUnit" required>
+                            <option value="kg">kg (Kilogram)</option>
+                            <option value="ton">ton (Metric Ton)</option>
+                            <option value="lbs">lbs (Pounds)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="section-divider">
+                <div class="form-title" style="font-size: 1.2em; margin-top: 0;">Clearance & Invoice</div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Clearance Required? *</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="clearance" value="yes" required> Yes</label>
+                            <label><input type="radio" name="clearance" value="no"> No</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="currency">Invoice Currency (Optional)</label>
+                        <select id="currency">
+                            <option value="">-- Not Required --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="invoiceAmount">Invoice Amount (Optional)</label>
+                        <input type="number" id="invoiceAmount" placeholder="Leave blank for freight-only" step="0.01" min="0">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="calculateCost()">📊 Calculate</button>
+                    <button class="btn-secondary" onclick="clearForm()">Clear</button>
+                </div>
+            </div>
+
+            <!-- RESULTS -->
+            <div id="resultsContainer" class="results-container">
+                <div id="summaryCard" class="summary-card">
+                    <div class="form-title">Freight Costing Summary</div>
+                    <div id="summaryContent"></div>
+                    <button class="expand-btn" onclick="toggleDetails()">📋 View Table Format</button>
+                </div>
+
+                <div id="detailsCard" class="details-card">
+                    <div class="form-title">Simplified Costing Table</div>
+                    <div id="tableContent"></div>
+                    
+                    <div id="breakdownContent" style="margin-top: 25px;"></div>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="copyTableAsHTML()">📋 Copy (For Email)</button>
+                        <button class="action-btn" onclick="downloadPDF()">📄 Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const COUNTRIES = ['Afghanistan', 'Albania', 'Algeria', 'Andorra', 'Angola', 'Antigua and Barbuda', 'Argentina', 'Armenia', 'Australia', 'Austria', 'Azerbaijan', 'Bahamas', 'Bahrain', 'Bangladesh', 'Barbados', 'Belarus', 'Belgium', 'Belize', 'Benin', 'Bhutan', 'Bolivia', 'Bosnia and Herzegovina', 'Botswana', 'Brazil', 'Brunei', 'Bulgaria', 'Burkina Faso', 'Burundi', 'Cambodia', 'Cameroon', 'Canada', 'Cape Verde', 'Central African Republic', 'Chad', 'Chile', 'China', 'Colombia', 'Comoros', 'Congo', 'Costa Rica', 'Croatia', 'Cuba', 'Cyprus', 'Czech Republic', 'Denmark', 'Djibouti', 'Dominica', 'Dominican Republic', 'Ecuador', 'Egypt', 'El Salvador', 'Equatorial Guinea', 'Eritrea', 'Estonia', 'Eswatini', 'Ethiopia', 'Fiji', 'Finland', 'France', 'Gabon', 'Gambia', 'Georgia', 'Germany', 'Ghana', 'Gibraltar', 'Greece', 'Grenada', 'Guatemala', 'Guinea', 'Guinea-Bissau', 'Guyana', 'Haiti', 'Honduras', 'Hong Kong', 'Hungary', 'Iceland', 'India', 'Indonesia', 'Iran', 'Iraq', 'Ireland', 'Israel', 'Italy', 'Ivory Coast', 'Jamaica', 'Japan', 'Jordan', 'Kazakhstan', 'Kenya', 'Kiribati', 'Kosovo', 'Kuwait', 'Kyrgyzstan', 'Laos', 'Latvia', 'Lebanon', 'Lesotho', 'Liberia', 'Libya', 'Liechtenstein', 'Lithuania', 'Luxembourg', 'Macao', 'Madagascar', 'Malawi', 'Malaysia', 'Maldives', 'Mali', 'Malta', 'Marshall Islands', 'Mauritania', 'Mauritius', 'Mexico', 'Micronesia', 'Moldova', 'Monaco', 'Mongolia', 'Montenegro', 'Morocco', 'Mozambique', 'Myanmar', 'Namibia', 'Nauru', 'Nepal', 'Netherlands', 'New Zealand', 'Nicaragua', 'Niger', 'Nigeria', 'North Korea', 'North Macedonia', 'Norway', 'Oman', 'Pakistan', 'Palau', 'Palestine', 'Panama', 'Papua New Guinea', 'Paraguay', 'Peru', 'Philippines', 'Poland', 'Portugal', 'Qatar', 'Romania', 'Russia', 'Rwanda', 'Saint Kitts and Nevis', 'Saint Lucia', 'Saint Vincent and the Grenadines', 'Samoa', 'San Marino', 'Sao Tome and Principe', 'Saudi Arabia', 'Senegal', 'Serbia', 'Seychelles', 'Sierra Leone', 'Singapore', 'Slovakia', 'Slovenia', 'Solomon Islands', 'Somalia', 'South Africa', 'South Korea', 'South Sudan', 'Spain', 'Sri Lanka', 'Sudan', 'Suriname', 'Sweden', 'Switzerland', 'Syria', 'Taiwan', 'Tajikistan', 'Tanzania', 'Thailand', 'Timor-Leste', 'Togo', 'Tonga', 'Trinidad and Tobago', 'Tunisia', 'Turkey', 'Turkmenistan', 'Tuvalu', 'Uganda', 'Ukraine', 'United Arab Emirates', 'United Kingdom', 'United States', 'Uruguay', 'Uzbekistan', 'Vanuatu', 'Vatican City', 'Venezuela', 'Vietnam', 'Yemen', 'Zambia', 'Zimbabwe'];
+
+        const REGIONS = {
+            'United Kingdom': 'Europe', 'Austria': 'Europe', 'Germany': 'Europe', 'France': 'Europe', 'Spain': 'Europe', 'Italy': 'Europe', 'Netherlands': 'Europe', 'Belgium': 'Europe', 'Switzerland': 'Europe', 'Sweden': 'Europe', 'Saudi Arabia': 'GCC', 'Kuwait': 'GCC', 'United Arab Emirates': 'GCC', 'Oman': 'GCC', 'Qatar': 'GCC', 'Bahrain': 'GCC', 'India': 'Sub-continent', 'Pakistan': 'Sub-continent', 'Bangladesh': 'Sub-continent', 'Sri Lanka': 'Sub-continent', 'Nepal': 'Sub-continent', 'China': 'Far East', 'Japan': 'Far East', 'South Korea': 'Far East', 'Hong Kong': 'Far East', 'Taiwan': 'Far East', 'Thailand': 'Southeast Asia', 'Vietnam': 'Southeast Asia', 'Philippines': 'Southeast Asia', 'Indonesia': 'Southeast Asia', 'Malaysia': 'Southeast Asia', 'Singapore': 'Southeast Asia', 'United States': 'Americas', 'Canada': 'Americas', 'Brazil': 'Americas', 'Mexico': 'Americas', 'Argentina': 'Americas', 'Australia': 'Oceania', 'New Zealand': 'Oceania', 'South Africa': 'Africa', 'Egypt': 'Africa', 'Kenya': 'Africa', 'Nigeria': 'Africa'
+        };
+
+        const RATES = {
+            'Air Freight': {'GCC': 12, 'Sub-continent': 14, 'Far East': 17, 'Southeast Asia': 16, 'Europe': 15, 'Americas': 18, 'Africa': 16, 'Oceania': 20},
+            'Sea LCL': {'GCC': 100, 'Sub-continent': 130, 'Far East': 160, 'Southeast Asia': 160, 'Europe': 145, 'Americas': 260, 'Africa': 145, 'Oceania': 210},
+            'Sea LCL LDM': {'GCC': 280, 'Sub-continent': 350, 'Far East': 500, 'Southeast Asia': 500, 'Europe': 200, 'Americas': 550, 'Africa': 420, 'Oceania': 600}
+        };
+
+        const TRANSPORT_CHARGES = {
+            'Air Freight': 250,
+            'Sea LCL': 300,
+            'Sea FCL': 500,
+            'Courier': 100
+        };
+
+        const CLEARANCE_CHARGES = {
+            'Jebel Ali Port (Sea)': 1000, 
+            'DXB Airport (Air)': 200, 
+            'Khalifa Port (Sea)': 1150, 
+            'AUH Airport (Air)': 250, 
+            'Hamriyah Port (Sea)': 1000, 
+            'Khorfakkan Port (Sea)': 1100, 
+            'SHJ Airport (Air)': 200, 
+            'Mina Saqr (Sea)': 1100, 
+            'RKT (Air/Sea)': 1100, 
+            'Fujairah Port (Sea)': 1200, 
+            'Ajman Port (Sea)': 1050
+        };
+
+        const DELIVERY_LOCATION_CHARGES = {
+            'Dubai': 0,
+            'Abu Dhabi': 0,
+            'Abu Dhabi Rainbow ICAD 3': 950,
+            'Sharjah': 0,
+            'RAK': 0,
+            'Fujairah': 0,
+            'Ajman': 0,
+            'Umm Al Quwain': 0
+        };
+
+        const CLEARANCE_COMPONENTS = {
+            'Jebel Ali Port (Sea)': {'Port Handling Fee': 300, 'Documentation Processing': 150, 'Customs Clearance': 300, 'Harbor Dues': 150, 'Freight Station Charge': 100},
+            'DXB Airport (Air)': {'Airport Handling Fee': 80, 'Customs Clearance': 70, 'Documentation Processing': 50},
+            'Khalifa Port (Sea)': {'Port Handling Fee': 350, 'Documentation Processing': 150, 'Customs Clearance': 350, 'Harbor Dues': 200, 'Freight Station Charge': 100},
+            'AUH Airport (Air)': {'Airport Handling Fee': 100, 'Customs Clearance': 80, 'Documentation Processing': 70},
+            'Hamriyah Port (Sea)': {'Port Handling Fee': 300, 'Documentation Processing': 150, 'Customs Clearance': 300, 'Harbor Dues': 150, 'Freight Station Charge': 100},
+            'Khorfakkan Port (Sea)': {'Port Handling Fee': 320, 'Documentation Processing': 150, 'Customs Clearance': 320, 'Harbor Dues': 160, 'Freight Station Charge': 150},
+            'SHJ Airport (Air)': {'Airport Handling Fee': 80, 'Customs Clearance': 70, 'Documentation Processing': 50},
+            'Mina Saqr (Sea)': {'Port Handling Fee': 320, 'Documentation Processing': 150, 'Customs Clearance': 320, 'Harbor Dues': 160, 'Freight Station Charge': 150},
+            'RKT (Air/Sea)': {'Port Handling Fee': 320, 'Documentation Processing': 150, 'Customs Clearance': 320, 'Harbor Dues': 160, 'Freight Station Charge': 150},
+            'Fujairah Port (Sea)': {'Port Handling Fee': 350, 'Documentation Processing': 150, 'Customs Clearance': 350, 'Harbor Dues': 200, 'Freight Station Charge': 150},
+            'Ajman Port (Sea)': {'Port Handling Fee': 300, 'Documentation Processing': 150, 'Customs Clearance': 300, 'Harbor Dues': 150, 'Freight Station Charge': 150}
+        };
+
+        const DELIVERY_LOCATION_COMPONENTS = {
+            'Abu Dhabi Rainbow ICAD 3': {'Warehouse Handling': 250, 'Documentation Processing': 200, 'Customs Clearance': 300, 'Storage & Processing': 150, 'ICAD 3 Processing': 50}
+        };
+
+        const DUTY_RATES = {
+            'General Goods': 5, 'Electronics': 5, 'Machinery': 5, 'Food': 0, 'Chemicals': 7, 'Medical': 0
+        };
+
+        const CURRENCIES = {
+            'AED': 1, 'USD': 3.67, 'EUR': 4.0, 'GBP': 4.65, 'JPY': 0.025, 'CNY': 0.51, 'INR': 0.044, 'KWD': 11.9, 'BHD': 9.75, 'OMR': 9.5, 'QAR': 1.0, 'JOD': 5.18, 'EGP': 0.075, 'SAR': 0.98, 'AUD': 2.42, 'NZD': 2.15, 'CAD': 2.71, 'CHF': 4.17, 'SEK': 0.34, 'NOK': 0.34, 'DKK': 0.54, 'PLN': 0.92, 'CZK': 0.15, 'HUF': 0.012, 'KRW': 0.0028, 'HKD': 0.47, 'SGD': 2.74, 'MYR': 0.79, 'THB': 0.10, 'IDR': 0.00023, 'PHP': 0.065, 'VND': 0.00015, 'BDT': 0.034, 'PKR': 0.013, 'BRL': 0.73, 'MXN': 0.21, 'ZAR': 0.20, 'TRY': 0.12
+        };
+
+        let lastCalculation = null;
+
+        window.addEventListener('load', function() {
+            const originSelect = document.getElementById('origin');
+            COUNTRIES.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country;
+                option.textContent = country;
+                originSelect.appendChild(option);
+            });
+
+            const currencySelect = document.getElementById('currency');
+            Object.keys(CURRENCIES).sort().forEach(curr => {
+                const option = document.createElement('option');
+                option.value = curr;
+                option.textContent = curr;
+                currencySelect.appendChild(option);
+            });
+
+            loadHistory();
+        });
+
+        function formatAED(value) {
+            return parseFloat(value).toLocaleString('en-AE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
+        function getWeightDisplay(kg) {
+            return `${kg.toFixed(0)} kg / ${(kg / 1000).toFixed(2)} ton / ${(kg * 2.20462).toFixed(0)} lbs`;
+        }
+
+        function calculateCost() {
+            const errors = validateForm();
+            if (errors.length > 0) {
+                showError('Missing: ' + errors.join(', '));
+                return;
+            }
+
+            const formData = getFormData();
+            lastCalculation = performCalculation(formData);
+            displayResults(lastCalculation);
+            saveToHistory(lastCalculation);
+            loadHistory();
+        }
+
+        function validateForm() {
+            const errors = [];
+            const fields = ['origin', 'transport', 'destPort', 'deliveryLocation', 'productCat', 'dutyStatus', 'quantity', 'shipmentType', 'dimensionUnit', 'length', 'width', 'height', 'actualWeight', 'incoterm', 'weightUnit'];
+            fields.forEach(field => {
+                if (!document.getElementById(field).value) {
+                    errors.push(field);
+                }
+            });
+            if (!document.querySelector('input[name="clearance"]:checked')) {
+                errors.push('Clearance');
+            }
+            return errors;
+        }
+
+        function getFormData() {
+            const destParts = document.getElementById('destPort').value.split('|');
+            return {
+                title: document.getElementById('title').value || 'Untitled',
+                origin: document.getElementById('origin').value,
+                transport: document.getElementById('transport').value,
+                destPortName: destParts[0],
+                destEmirate: destParts[1],
+                deliveryLocation: document.getElementById('deliveryLocation').value,
+                productCat: document.getElementById('productCat').value,
+                dutyStatus: document.getElementById('dutyStatus').value,
+                incoterm: document.getElementById('incoterm').value,
+                quantity: parseFloat(document.getElementById('quantity').value),
+                shipmentType: document.getElementById('shipmentType').value,
+                dimensionUnit: document.getElementById('dimensionUnit').value,
+                length: parseFloat(document.getElementById('length').value),
+                width: parseFloat(document.getElementById('width').value),
+                height: parseFloat(document.getElementById('height').value),
+                actualWeight: parseFloat(document.getElementById('actualWeight').value),
+                weightUnit: document.getElementById('weightUnit').value,
+                clearance: document.querySelector('input[name="clearance"]:checked').value === 'yes',
+                currency: document.getElementById('currency').value || 'AED',
+                invoiceAmount: parseFloat(document.getElementById('invoiceAmount').value) || 0
+            };
+        }
+
+        function performCalculation(data) {
+            const region = REGIONS[data.origin] || 'GCC';
+            let l = data.length, w = data.width, h = data.height;
+            if (data.dimensionUnit === 'mm') { l /= 10; w /= 10; h /= 10; }
+            else if (data.dimensionUnit === 'inches') { l *= 2.54; w *= 2.54; h *= 2.54; }
+            else if (data.dimensionUnit === 'ft') { l *= 30.48; w *= 30.48; h *= 30.48; }
+
+            const cbm = (l * w * h * data.quantity) / 1000000;
+            const tonnage = data.actualWeight / 1000;
+            const volumetric = (l * w * h * data.quantity) / 6000;
+            const exchangeRate = CURRENCIES[data.currency] || 1;
+            const invoiceValueAED = data.invoiceAmount * exchangeRate;
+
+            let baseFreight = 0;
+            if (data.transport === 'Air Freight') {
+                const chargeable = Math.max(data.actualWeight, volumetric);
+                const rate = RATES['Air Freight'][region] || 15;
+                baseFreight = chargeable * rate;
+            } else if (data.transport === 'Sea LCL') {
+                const maxDim = Math.max(l, w, h);
+                if (maxDim > 330) {
+                    const ldmPerPkg = Math.ceil((maxDim / 100) * 2) / 2;
+                    const totalLDM = Math.max(ldmPerPkg * data.quantity, 1);
+                    const ldmRate = RATES['Sea LCL LDM'][region] || 200;
+                    const ldmFreight = totalLDM * ldmRate;
+                    const rt = Math.max(cbm, tonnage);
+                    const standardFreight = rt * (RATES['Sea LCL'][region] || 145);
+                    baseFreight = Math.max(ldmFreight, standardFreight, 500);
+                } else {
+                    const rt = Math.max(cbm, tonnage, 1);
+                    baseFreight = Math.max(rt * (RATES['Sea LCL'][region] || 145), 500);
+                }
+            } else if (data.transport === 'Courier') {
+                const chargeable = Math.max(data.actualWeight, (l * w * h) / 5000, 0.5);
+                baseFreight = chargeable * 25;
+            }
+
+            const transportCharge = TRANSPORT_CHARGES[data.transport] || 0;
+            const clearanceCharge = data.clearance ? (CLEARANCE_CHARGES[data.destPortName] || 1000) : 0;
+            const deliveryLocationCharge = data.clearance ? (DELIVERY_LOCATION_CHARGES[data.deliveryLocation] || 0) : 0;
+            let duty = 0;
+            if (data.dutyStatus === 'Standard') {
+                const dutyRate = DUTY_RATES[data.productCat.split('(')[0].trim()] || 5;
+                duty = (invoiceValueAED * dutyRate) / 100;
+            }
+
+            const totalFreight = baseFreight + transportCharge + duty + clearanceCharge + deliveryLocationCharge;
+            const landedCost = invoiceValueAED + totalFreight;
+            const costPerKg = (invoiceValueAED + totalFreight) / data.actualWeight;
+
+            return {...data, region, baseFreight, transportCharge, duty, clearanceCharge, deliveryLocationCharge, totalFreight, invoiceValueAED, landedCost, costPerKg, exchangeRate, timestamp: new Date().toLocaleString()};
+        }
+
+        function displayResults(calc) {
+            let summary = `
+                <div class="summary-row">
+                    <span class="summary-label">Base Freight</span>
+                    <span class="summary-value">AED ${formatAED(calc.baseFreight)}</span>
+                </div>
+                ${calc.transportCharge > 0 ? `
+                <div class="summary-row">
+                    <span class="summary-label">Transport Charge (Fuel/Petrol)</span>
+                    <span class="summary-value">AED ${formatAED(calc.transportCharge)}</span>
+                </div>
+                ` : ''}
+                ${calc.clearanceCharge > 0 ? `
+                <div class="summary-row">
+                    <span class="summary-label">Port/Airport Clearance</span>
+                    <span class="summary-value">AED ${formatAED(calc.clearanceCharge)}</span>
+                </div>
+                ` : ''}
+                ${calc.deliveryLocationCharge > 0 ? `
+                <div class="summary-row">
+                    <span class="summary-label">Delivery Location Charge (${calc.deliveryLocation})</span>
+                    <span class="summary-value">AED ${formatAED(calc.deliveryLocationCharge)}</span>
+                </div>
+                ` : ''}
+                ${calc.duty > 0 ? `
+                <div class="summary-row">
+                    <span class="summary-label">Duty</span>
+                    <span class="summary-value">AED ${formatAED(calc.duty)}</span>
+                </div>
+                ` : ''}
+                <div class="summary-row" style="background: #f8fdf4; padding: 15px; margin-top: 15px; border-radius: 6px; font-size: 1.15em;">
+                    <span class="summary-label">TOTAL FREIGHT</span>
+                    <span class="summary-value">AED ${formatAED(calc.totalFreight)}</span>
+                </div>
+                ${calc.invoiceValueAED > 0 ? `
+                <div class="summary-row" style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #e0e0e0;">
+                    <span class="summary-label">TOTAL LANDED COST</span>
+                    <span class="summary-value">AED ${formatAED(calc.landedCost)}</span>
+                </div>
+                ` : ''}
+            `;
+
+            document.getElementById('summaryContent').innerHTML = summary;
+            document.getElementById('summaryCard').classList.add('show');
+            buildTableView(calc);
+            document.getElementById('breakdownContent').innerHTML = buildBreakdownView(calc);
+            document.getElementById('resultsContainer').classList.add('show');
+        }
+
+        function buildTableView(calc) {
+            const dimensionDisplay = `${calc.length}×${calc.width}×${calc.height} ${calc.dimensionUnit}`;
+            const weightDisplay = getWeightDisplay(calc.actualWeight);
+            const quantityDisplay = `${calc.quantity} ${calc.shipmentType}${calc.quantity > 1 ? 's' : ''}`;
+            
+            const table = `
+                <table class="costing-table">
+                    ${calc.title ? `<tr><td><strong>Title:</strong> ${calc.title}</td></tr>` : ''}
+                    <tr><td><strong>Origin Country:</strong> ${calc.origin}</td></tr>
+                    <tr><td><strong>Destination Port / Airport:</strong> ${calc.destPortName}</td></tr>
+                    <tr><td><strong>Delivery Location (UAE Emirate):</strong> ${calc.deliveryLocation}</td></tr>
+                    <tr><td><strong>Quantity:</strong> ${quantityDisplay}</td></tr>
+                    <tr><td><strong>Incoterm:</strong> ${calc.incoterm}</td></tr>
+                    <tr><td><strong>Dimensions:</strong> ${dimensionDisplay}</td></tr>
+                    <tr><td><strong>Total Weight:</strong> ${weightDisplay}</td></tr>
+                    <tr><td><strong>Freight Cost:</strong> AED ${formatAED(calc.totalFreight)}</td></tr>
+                    ${calc.invoiceValueAED > 0 ? `<tr><td><strong>Landed Cost:</strong> AED ${formatAED(calc.landedCost)}</td></tr>` : ''}
+                    <tr><td><strong>Generated:</strong> ${calc.timestamp}</td></tr>
+                </table>
+            `;
+
+            document.getElementById('tableContent').innerHTML = table;
+        }
+
+        function buildBreakdownView(calc) {
+            const components = CLEARANCE_COMPONENTS[calc.destPortName] || {};
+            const componentEntries = Object.entries(components);
+            
+            let breakdown = `
+                <div class="breakdown-section">
+                    <div class="breakdown-title">📊 Freight Cost Breakdown</div>
+                    
+                    <table class="breakdown-table">
+                        <tr>
+                            <td style="text-align: left; width: 70%;">Item</td>
+                            <td style="text-align: right; width: 30%;">Amount (AED)</td>
+                        </tr>
+                        <tr>
+                            <td>Base Freight</td>
+                            <td style="text-align: right;">AED ${formatAED(calc.baseFreight)}</td>
+                        </tr>
+                        ${calc.transportCharge > 0 ? `
+                        <tr>
+                            <td>Transport Charge (${calc.transport} - Current Fuel Rate)</td>
+                            <td style="text-align: right;">AED ${formatAED(calc.transportCharge)}</td>
+                        </tr>
+                        ` : ''}
+                        ${calc.clearanceCharge > 0 ? `
+                        <tr>
+                            <td>Port/Airport Clearance</td>
+                            <td style="text-align: right;">AED ${formatAED(calc.clearanceCharge)}</td>
+                        </tr>
+                        ` : ''}
+                        ${calc.deliveryLocationCharge > 0 ? `
+                        <tr>
+                            <td>Delivery Location Charge (${calc.deliveryLocation})</td>
+                            <td style="text-align: right;">AED ${formatAED(calc.deliveryLocationCharge)}</td>
+                        </tr>
+                        ` : ''}
+                        ${calc.duty > 0 ? `
+                        <tr>
+                            <td>Duty (${DUTY_RATES[calc.productCat.split('(')[0].trim()]}%)</td>
+                            <td style="text-align: right;">AED ${formatAED(calc.duty)}</td>
+                        </tr>
+                        ` : ''}
+                        <tr class="total">
+                            <td>TOTAL FREIGHT COST</td>
+                            <td style="text-align: right;">AED ${formatAED(calc.totalFreight)}</td>
+                        </tr>
+                    </table>
+
+                    ${calc.transportCharge > 0 ? `
+                    <div class="detail-box">
+                        <h4>🚚 Transport Charge Detail</h4>
+                        <div class="detail-row">
+                            <div class="detail-label">Mode of Transport</div>
+                            <div class="detail-value">${calc.transport}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Transport Charge (Current Market Fuel Price)</div>
+                            <div class="detail-value">AED ${formatAED(calc.transportCharge)}</div>
+                        </div>
+                        <div class="detail-row" style="font-size: 0.85em; color: #999;">
+                            <div>This charge includes current fuel/petrol surcharge based on market prices</div>
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    ${calc.clearanceCharge > 0 ? `
+                    <div class="detail-box">
+                        <h4>🔍 Port/Airport Clearance Detail</h4>
+                        <div class="detail-row header">
+                            <div style="width: 60%;">Component</div>
+                            <div style="width: 40%; text-align: right;">Amount (AED)</div>
+                        </div>
+                        ${componentEntries.map(([key, value]) => `
+                        <div class="detail-row">
+                            <div>${key}</div>
+                            <div style="text-align: right;">AED ${formatAED(value)}</div>
+                        </div>
+                        `).join('')}
+                        <div class="detail-row" style="font-weight: 700; border-top: 2px solid #00a86d; padding-top: 10px; margin-top: 10px;">
+                            <div>Total Port/Airport Clearance</div>
+                            <div style="text-align: right; color: #00a86d;">AED ${formatAED(calc.clearanceCharge)}</div>
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    ${calc.deliveryLocationCharge > 0 ? `
+                    <div class="detail-box">
+                        <h4>🏢 Delivery Location Detail - ${calc.deliveryLocation}</h4>
+                        <div class="detail-row header">
+                            <div style="width: 60%;">Component</div>
+                            <div style="width: 40%; text-align: right;">Amount (AED)</div>
+                        </div>
+                        ${Object.entries(DELIVERY_LOCATION_COMPONENTS[calc.deliveryLocation] || {}).map(([key, value]) => `
+                        <div class="detail-row">
+                            <div>${key}</div>
+                            <div style="text-align: right;">AED ${formatAED(value)}</div>
+                        </div>
+                        `).join('')}
+                        <div class="detail-row" style="font-weight: 700; border-top: 2px solid #00a86d; padding-top: 10px; margin-top: 10px;">
+                            <div>Total Delivery Location Charge</div>
+                            <div style="text-align: right; color: #00a86d;">AED ${formatAED(calc.deliveryLocationCharge)}</div>
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    ${calc.duty > 0 ? `
+                    <div class="detail-box">
+                        <h4>🔍 Duty Calculation Detail</h4>
+                        <div class="detail-row">
+                            <div class="detail-label">Category</div>
+                            <div class="detail-value">${calc.productCat}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Invoice Value (AED)</div>
+                            <div class="detail-value">AED ${formatAED(calc.invoiceValueAED)}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Duty Rate</div>
+                            <div class="detail-value">${DUTY_RATES[calc.productCat.split('(')[0].trim()]}%</div>
+                        </div>
+                        <div class="detail-row" style="border-top: 2px solid #00a86d; padding-top: 10px; margin-top: 10px; font-weight: 700;">
+                            <div class="detail-label">Duty Amount</div>
+                            <div class="detail-value">AED ${formatAED(calc.duty)}</div>
+                        </div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+
+            return breakdown;
+        }
+
+        function copyTableAsHTML() {
+            const table = document.querySelector('.costing-table');
+            const range = document.createRange();
+            range.selectNodeContents(table);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            document.execCommand('copy');
+            showToast('✓ Table copied! Paste in email/Word');
+        }
+
+        function downloadPDF() {
+            const table = document.querySelector('.costing-table').outerHTML;
+            const htmlContent = `<!DOCTYPE html><html><head><style>body{font-family:Arial;margin:20px}h2{color:#00a86d}table{width:100%;border-collapse:collapse}td{border:1px solid #00a86d;padding:12px}tr:nth-child(even){background:#f8fdf4}tr:last-child{background:#e8f5f0;font-weight:bold}</style></head><body><h2>Rainbow Mechanical Solutions LLC - Import Freight Cost Calculation</h2>${table}</body></html>`;
+            const blob = new Blob([htmlContent], {type: 'text/html'});
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Rainbow-Freight-' + new Date().getTime() + '.html';
+            a.click();
+            window.URL.revokeObjectURL(url);
+            showToast('✓ Downloaded!');
+        }
+
+        function toggleDetails() {
+            const det = document.getElementById('detailsCard');
+            det.classList.toggle('show');
+            event.target.textContent = det.classList.contains('show') ? '▼ Hide Table' : '📋 View Table Format';
+        }
+
+        function saveToHistory(calc) {
+            let history = JSON.parse(localStorage.getItem('freightHistory') || '[]');
+            history.unshift({
+                title: calc.title,
+                cost: calc.totalFreight,
+                landedCost: calc.landedCost,
+                timestamp: calc.timestamp,
+                data: calc
+            });
+            history = history.slice(0, 50);
+            localStorage.setItem('freightHistory', JSON.stringify(history));
+        }
+
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('freightHistory') || '[]');
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+
+            history.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <div class="history-title">${item.title}</div>
+                    <div class="history-meta">${item.timestamp}</div>
+                    <div class="history-cost">AED ${formatAED(item.cost)}</div>
+                    <button class="history-delete" onclick="deleteHistoryItem(${index})">Delete</button>
+                `;
+                div.onclick = () => loadHistoryItem(item);
+                historyList.appendChild(div);
+            });
+        }
+
+        function loadHistoryItem(item) {
+            const calc = item.data;
+            document.getElementById('title').value = calc.title;
+            document.getElementById('origin').value = calc.origin;
+            document.getElementById('transport').value = calc.transport;
+            document.getElementById('destPort').value = calc.destPortName + '|' + calc.destEmirate;
+            document.getElementById('deliveryLocation').value = calc.deliveryLocation;
+            document.getElementById('productCat').value = calc.productCat;
+            document.getElementById('dutyStatus').value = calc.dutyStatus;
+            document.getElementById('incoterm').value = calc.incoterm;
+            document.getElementById('quantity').value = calc.quantity;
+            document.getElementById('shipmentType').value = calc.shipmentType;
+            document.getElementById('dimensionUnit').value = calc.dimensionUnit;
+            document.getElementById('length').value = calc.length;
+            document.getElementById('width').value = calc.width;
+            document.getElementById('height').value = calc.height;
+            document.getElementById('actualWeight').value = calc.actualWeight;
+            document.getElementById('weightUnit').value = calc.weightUnit;
+            document.querySelector(`input[name="clearance"][value="${calc.clearance ? 'yes' : 'no'}"]`).checked = true;
+            document.getElementById('currency').value = calc.currency;
+            document.getElementById('invoiceAmount').value = calc.invoiceAmount;
+            
+            lastCalculation = item.data;
+            displayResults(item.data);
+            showToast('✓ Loaded from history');
+        }
+
+        function deleteHistoryItem(index) {
+            if (confirm('Delete this costing?')) {
+                let history = JSON.parse(localStorage.getItem('freightHistory') || '[]');
+                history.splice(index, 1);
+                localStorage.setItem('freightHistory', JSON.stringify(history));
+                loadHistory();
+                showToast('✓ Deleted');
+            }
+        }
+
+        function clearAllHistory() {
+            if (confirm('Clear all history?')) {
+                localStorage.removeItem('freightHistory');
+                loadHistory();
+                showToast('✓ History cleared');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function showError(msg) {
+            const err = document.getElementById('errorMessage');
+            err.textContent = '⚠️ ' + msg;
+            err.classList.add('show');
+            setTimeout(() => err.classList.remove('show'), 5000);
+        }
+
+        function clearForm() {
+            document.querySelectorAll('input, select').forEach(el => el.value = '');
+            document.querySelector('input[name="clearance"]').checked = false;
+            document.getElementById('resultsContainer').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
